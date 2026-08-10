@@ -1,9 +1,9 @@
-
+# MVP Scope
 ## **Document Status**
 
 - **Status:** Draft / In Review / Approved
 - **Owner:** Kai Beltz 
-- **Last Updated:** August 7th, 2026
+- **Last Updated:** August 10th, 2026
 - **Version:** 01
 
 ---
@@ -427,33 +427,33 @@ The system must:
 
 ---
 
-# **10. Data Required**
+# **9. Data Required**
 
 The MVP must store or process the following core data entities.
 
 ---
-#### **Workspace**
+## **Workspace**
 
 Represents the shared company environment containing users, suppliers, materials, purchasing policies, and quotes.
 
-**Created By**
+### **Created By**
 
 - Workspace Admin
 
- **Viewable By**
+### **Viewable By**
 
 - Admins
 - Contributors assigned to the workspace
 
- **Editable By**
+### **Editable By**
 
 - Admins
 
- **Becomes Immutable**
+### **Becomes Immutable**
 
 The workspace itself does not become immutable, but historical configuration changes must be preserved.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Yes.
 
@@ -472,7 +472,7 @@ Changes must not retroactively alter historical quotes.
 
 Represents a user’s membership and role within a workspace.
 
-#### **Required Data**
+### **Required Data**
 
 - User ID
 - Workspace ID
@@ -486,23 +486,23 @@ Supported roles:
 - Admin
 - Contributor
 
- **Created By**
+### **Created By**
 
 - Admin
 
-**Viewable By**
+### **Viewable By**
 
 - Workspace users
 
- **Editable By**
+### **Editable By**
 
 - Admins
 
- **Becomes Immutable**
+### **Becomes Immutable**
 
 Historical membership records should not be overwritten after removal.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Yes.
 
@@ -520,7 +520,7 @@ The system should preserve:
 
 Represents the workspace-level rules used by the recommendation engine.
 
-#### **Required Data**
+### **Required Data**
 
 - Target Margin
 - Minimum Acceptable Margin
@@ -530,26 +530,26 @@ Represents the workspace-level rules used by the recommendation engine.
 - Default Currency
 - Default Weight Unit
 
-**Created By**
+### **Created By**
 
 - Workspace Admin during setup
 
-**Viewable By**
+### **Viewable By**
 
 - Admins
 - Contributors
 
-**Editable By**
+### **Editable By**
 
 - Admins
 
- **Becomes Immutable**
+### **Becomes Immutable**
 
 The current policy remains editable.
 
 However, once a quote uses a policy value, that value must be preserved within the quote snapshot.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Yes.
 
@@ -561,7 +561,7 @@ Policy changes must not change historical quote calculations.
 
 Represents a company or individual offering recyclable material for sale.
 
-#### **Required Data**
+### **Required Data**
 
 - Supplier ID
 - Workspace ID
@@ -573,27 +573,27 @@ Represents a company or individual offering recyclable material for sale.
 - Status
 - Notes
 
- **Created By**
+### **Created By**
 
 - Admin
 - Contributor
 
-**Viewable By**
+### **Viewable By**
 
 - Workspace users
 
-**Editable By**
+### **Editable By**
 
 - Admin
 - Contributor
 
-**Becomes Immutable**
+### **Becomes Immutable**
 
 Supplier profile information remains editable.
 
 However, supplier records with historical business activity should not be permanently deleted.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Partially.
 
@@ -607,7 +607,7 @@ Suppliers with historical activity may be archived rather than deleted.
 
 Represents a company-defined recyclable material category.
 
-#### **Required Data**
+### **Required Data**
 
 - Material Template ID
 - Material Name
@@ -619,23 +619,23 @@ Represents a company-defined recyclable material category.
 - Suggested Fixed Pricing Adjustment, if applicable
 - Active / Inactive Status
 
- **Created By**
+### **Created By**
 
 - Application administrators / system configuration 
 
-**Viewable By**
+### **Viewable By**
 
 - All workspaces
 
-**Editable By**
+### **Editable By**
 
 - Application administrators only 
 
-**Becomes Immutable**
+### **Becomes Immutable**
 
 - System templates may be updated over time, but changes must not alter existing workspace material configurations or historical quotes.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Yes, where necessary for traceability.
 
@@ -647,7 +647,7 @@ Existing workspace materials should preserve the template values that were copie
 
 Represents the current reference price used by benchmark-based pricing strategies.
 
-#### **Required Data**
+### **Required Data**
 
 - Benchmark ID
 - Material ID
@@ -658,28 +658,28 @@ Represents the current reference price used by benchmark-based pricing strategie
 - Timestamp
 - Manual or External Source Indicator
 
-**Created By**
+### **Created By**
 
 Either:
 
 - Admin manually
 - External integration automatically
 
-**Viewable By**
+### **Viewable By**
 
 - Workspace users
 
-**Editable By**
+### **Editable By**
 
 Manual benchmark entries may be updated by authorized users.
 
 Externally sourced observations should not be manually modified.
 
-**Becomes Immutable**
+### **Becomes Immutable**
 
 Historical benchmark observations should become immutable once recorded.
 
-**Historical Values Preserved**
+### **Historical Values Preserved**
 
 Yes.
 
@@ -1046,131 +1046,257 @@ The derived statistic itself does not necessarily need to be permanently stored 
 
 ---
 
-# **11. External Integrations**
+# **10. External Integrations**
 
 ## **Required for MVP**
 
-- [Integration]
-- [Purpose]
+### **Metal / Commodity Pricing Data Provider**
+
+**Purpose:**
+
+Provide current and historical benchmark metal prices used by the Hybrid Material Pricing Engine.
+
+The integration should provide benchmark/reference pricing for supported commodities such as:
+
+- Aluminum
+- Copper
+- Zinc
+- Nickel
+- Other supported metals as required
+
+The external benchmark does not represent the final expected resale price of a specific scrap material.
+
+Instead, the benchmark acts as an input into the workspace’s configured pricing strategy.
+
+Example:
+
+Benchmark Price  
+↓  
+Material Multiplier  
+↓  
+Material-Specific Adjustments  
+↓  
+Estimated Resale Price
+
+The system must record:
+
+- Price
+- Commodity / benchmark
+- Unit
+- Source
+- Timestamp
+- Date retrieved
+
+The exact benchmark used to generate a quote recommendation must be preserved in the Quote Pricing Snapshot.
+
+The system should also allow an authorized user to manually provide a price when an appropriate external benchmark is unavailable.
+
+### **Mapping / Routing Provider**
+
+**Purpose:**
+
+Calculate transportation distance between the supplier pickup location and the destination recycling facility.
+
+The routing integration should provide:
+
+- Origin
+- Destination
+- Driving distance
+- Estimated travel duration
+
+The Transportation Engine will combine the route information with workspace-configured transportation parameters.
+
+Example:
+
+Supplier Address  
+↓  
+Routing API  
+↓  
+135-mile driving distance  
+↓  
+Workspace Transportation Rate  
+↓  
+Additional Transportation Costs  
+↓  
+Estimated Transportation Cost
+
+The routing provider is responsible for determining route information.
+
+The application remains responsible for calculating the actual transportation cost estimate.
+
+### **Authentication Provider**
+
+**Purpose:**
+
+Handle:
+
+- User registration
+- Login
+- Password recovery
+- Session management
+- Identity verification
+
+Application-level workspace permissions remain controlled by the application.
+
+For example, the authentication provider determines:
+
+“This user is Kai.”
+
+The application determines:
+
+“Kai is an Admin in Workspace A and therefore may modify its purchasing policy.”
 
 ## **Optional for MVP**
 
-- [Integration]
-- [Purpose]
+### **Address Validation / Geocoding**
+
+**Purpose:**
+
+Convert supplier addresses into standardized geographic locations and reduce errors when calculating transportation distance.
+
+This may be provided by the same mapping provider used for routing.
 
 ## **Deferred**
 
-- [Integration]
-- [Reason deferred]
+### **Phone / Voice Integration**
+
+**Purpose:**
+
+Capture authorized supplier negotiation calls for AI-assisted negotiation tracking.
+
+**Reason Deferred:**
+
+Manual negotiation tracking should be established before introducing automated call capture.
+
+A future version may support:
+
+Phone Call  
+↓  
+Audio Capture  
+↓  
+Transcription  
+↓  
+AI Negotiation Extraction  
+↓  
+Buyer Confirmation  
+↓  
+Quote Revision History
+
+### **Freight / Carrier Pricing Integration**
+
+**Purpose:**
+
+Replace or supplement workspace-defined transportation rates with actual carrier quotes or market freight rates.
+
+**Reason Deferred:**
+
+The MVP should validate the quote and purchasing workflow before integrating with external enterprise systems.
+
+### **Market Forecasting Data**
+
+**Purpose:**
+
+Provide additional market information for future predictive pricing models.
+
+Potential inputs may include:
+
+- Historical metal prices
+- Futures prices
+- Market volatility
+- Macroeconomic indicators
+- Manufacturing activity
+
+**Reason Deferred:**
+
+ Version 1 should use deterministic and explainable pricing rules before introducing predictive forecasting models.
+---
+
+# **11. Roles and Permissions**
+
+Every user must belong to a workspace and must have exactly one role within that workspace:
+
+- **Admin**
+- **Contributor**
+
+Both roles may participate in the normal scrap purchasing and quote management workflow. Administrative privileges are reserved for actions that affect workspace configuration, membership, or company-wide purchasing policies.
 
 ---
 
-# **12. Roles and Permissions**
+## **Admin**
 
-## **[Role Name]**
+Admins are responsible for managing both purchasing activity and workspace-level configuration.
 
-Can:
+### **Can:**
 
-- [Permission]
-- [Permission]
-- [Permission]
+- Create, view, and edit suppliers.
+- Archive suppliers according to supplier deletion and archival rules.
+- Create, edit, submit, negotiate, and close purchase quotes.
+- Void quotes when permitted by quote business rules.
+- View all historical quotes and supplier activity within the workspace.
+- Record delivery and resale outcomes.
+- View dashboards, supplier statistics, and purchasing reports.
+- Use and override system-generated pricing recommendations.
+- Provide required reasons for pricing overrides.
+- Configure workspace materials.
+- Add materials from the System Material Library.
+- Create custom workspace materials.
+- Edit material pricing strategies and cost assumptions.
+- Configure workspace purchasing policies.
+- Configure target and minimum margins.
+- Configure transportation cost parameters.
+- Configure pricing warning and override thresholds.
+- Configure workspace yards / facilities.
+- Invite Contributors and other Admins to the workspace.
+- Change user roles.
+- Remove users from the workspace.
+- Delete the workspace according to workspace deletion rules.
 
-Cannot:
+### **Cannot:**
 
-- [Restriction]
-- [Restriction]
-
-## **[Role Name]**
-
-Can:
-
-- [Permission]
-- [Permission]
-
-Cannot:
-
-- [Restriction]
-- [Restriction]
-
----
-
-# **13. Non-Functional Requirements**
-
-## **Performance**
-
-- [Expected response time]
-- [Expected number of users or records]
-
-## **Reliability**
-
-- [Reliability requirement]
-- [Data recovery expectation]
-
-## **Security**
-
-- [Authentication requirement]
-- [Authorization requirement]
-- [Sensitive data requirement]
-
-## **Auditability**
-
-- [What actions must be logged?]
-- [What historical values must be preserved?]
-
-## **Usability**
-
-- [Target completion time]
-- [Device or accessibility requirement]
+- Modify historical pricing snapshots attached to finalized quotes.
+- Alter historical negotiation events through the normal workflow.
+- Retroactively change historical quote calculations by editing current workspace or material settings.
+- Permanently delete historical transactional records that must be preserved under the system’s data-retention rules.
+- Remove the final remaining Admin from a workspace without first assigning another Admin.
 
 ---
 
-# **16. Edge Cases**
+## **Contributor**
 
-The MVP should define behavior for:
+Contributors are responsible for carrying out the normal purchasing and quote-management workflow using policies configured by workspace Admins.
 
-- [Missing data]
-- [Invalid input]
-- [Duplicate record]
-- [External service failure]
-- [User override]
-- [Invalid state transition]
-- [Incomplete workflow]
+### **Can:**
 
+- Create, view, and edit suppliers.
+- Create purchase quotes.
+- Edit draft quotes.
+- Submit purchase quotes.
+- Record buyer offers and supplier counteroffers.
+- Accept or reject quote outcomes according to the quote workflow.
+- Record negotiation notes.
+- Record delivery information.
+- Record resale outcomes.
+- Close eligible quotes.
+- View quote history.
+- View supplier history and statistics.
+- View active workspace materials and their pricing assumptions.
+- View workspace purchasing policies.
+- Generate system pricing recommendations.
+- Override system-generated recommendations when workspace policy permits.
+- Record required override reasons.
+- View transportation calculations and recommendation explanations.
+- View workspace dashboards and purchasing reports.
 
+### **Cannot:**
 
----
-
-# **19. Release Boundary**
-
-## **Required Before Release**
-
-- [Requirement]
-- [Requirement]
-- [Requirement]
-
-## **Can Be Added After Release**
-
-- [Enhancement]
-- [Enhancement]
-- [Enhancement]
-
----
-
-# **20. Open Questions**
-
-- [Question]
-- [Question]
-- [Question]
-- [Question]
-
----
-
-# **21. Future Considerations**
-
-These ideas are intentionally excluded from the MVP but may be explored later:
-
-- [Future feature]
-- [Future feature]
-- [Future integration]
-- [Future user group]
-- [Future automation or AI capability]
+- Invite users to the workspace.
+- Remove users from the workspace.
+- Change another user’s role.
+- Delete the workspace.
+- Modify workspace-level purchasing policies.
+- Modify company-wide transportation parameters.
+- Modify pricing warning or approval thresholds.
+- Create or modify workspace material configurations unless specifically granted that permission in a future version.
+- Modify historical pricing snapshots.
+- Modify finalized negotiation events through the normal workflow.
+- Permanently delete protected historical transactional records.
